@@ -1,0 +1,5 @@
+# Mengabaikan file Python dalam statistik bahasa
+*.py linguist-vendored
+
+# Memaksa folder src untuk dihitung sebagai Rust
+src/*.rs linguist-language=Rust
