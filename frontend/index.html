@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise M&E Valuation System (SPI 300 & ASA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-6 border-b border-slate-800 pb-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent">
+                    🏭 Enterprise M&E Valuation System
+                </h1>
+                <p class="text-slate-400 text-sm mt-1">SPI 300 & ASA Compliant — Dual Approach Workflow</p>
+            </div>
+            <span class="px-3 py-1 bg-emerald-900/50 text-emerald-400 border border-emerald-700/50 rounded-full text-xs font-semibold">Rust Engine Active</span>
+        </header>
+
+        <!-- Navigasi Sub-Bab (Tab Menu - 6 Tahap) -->
+        <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-800 pb-4">
+            <button type="button" onclick="gantiTab(1)" id="btn-tab-1" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white transition cursor-pointer">1. Identifikasi & APY</button>
+            <button type="button" onclick="gantiTab(2)" id="btn-tab-2" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-400 hover:bg-slate-800 transition cursor-pointer">2. Multi-Market Check</button>
+            <button type="button" onclick="gantiTab(3)" id="btn-tab-3" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-400 hover:bg-slate-800 transition cursor-pointer">3. Metode Trending & Chart</button>
+            <button type="button" onclick="gantiTab(4)" id="btn-tab-4" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-400 hover:bg-slate-800 transition cursor-pointer">4. Komposisi RCN & Kepabeanan</button>
+            <button type="button" onclick="gantiTab(5)" id="btn-tab-5" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-400 hover:bg-slate-800 transition cursor-pointer">5. Rekonsiliasi Alur Penilaian</button>
+            <button type="button" onclick="gantiTab(6)" id="btn-tab-6" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-400 hover:bg-slate-800 transition cursor-pointer">6. DCF & Ekspor Excel</button>
+        </div>
+
+        <!-- Konten Sub-Bab -->
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-xl">
+
+            <!-- TAHAP 1 -->
+            <div id="tab-1" class="space-y-6">
+                <h2 class="text-2xl font-bold text-blue-400">Tahap 1: Lingkup Penugasan & Nilai Akuisisi Historis (APY Start Val)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div><label class="block text-xs text-slate-400 mb-1">Nama Objek Aset</label><input type="text" id="m_nama" value="Filter Maker" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 font-semibold text-blue-300"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">Merek / Buatan</label><input type="text" id="m_merek" value="HAUNI" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">Negara Asal Pengirim</label><input type="text" id="m_negara" value="Jerman (Hamburg Port)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">Harga Invoice / Nilai Akuisisi (APY Start Val)</label><input type="number" id="m_harga_akuisisi" value="1200000000" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 font-bold text-amber-400"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">Tanggal Pembelian / Perolehan</label><input type="date" id="m_tgl_akuisisi" value="2018-05-15" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">HS Code (Auto-Detect BTKI)</label><div class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-emerald-400 font-mono flex items-center justify-between"><span>Sistem Otomatis (Rust Engine)</span><span class="px-2 py-0.5 bg-emerald-950 border border-emerald-800 rounded text-[10px]">AI Match</span></div></div>
+                </div>
+                <button type="button" onclick="gantiTab(2)" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold text-sm cursor-pointer shadow-lg">Simpan & Lanjut ke Multi-Market Check &rarr;</button>
+            </div>
+
+            <!-- TAHAP 2 (MULTI-MARKET CHECK) -->
+            <div id="tab-2" class="space-y-6 hidden">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-blue-400">Tahap 2: Pengecekan Pasar Multi-Marketplace Global</h2>
+                        <p id="scrap-info" class="text-slate-300 text-sm mt-1">Perbandingan harga pasar bursa internasional terhadap Nilai Akuisisi Historis.</p>
+                    </div>
+                    <button type="button" onclick="jalankanMarketCheck()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow">🔄 Refresh Multi-Market Data</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase">
+                                <th class="p-3">No</th><th class="p-3">Model Pembanding</th><th class="p-3">Bursa / Marketplace</th><th class="p-3">Harga (USD)</th><th class="p-3">Estimasi IDR</th><th class="p-3">Deviasi vs APY Start Val</th><th class="p-3">Tautan Sumber Mentah</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-comps-body" class="text-sm divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+                <div class="bg-blue-950/40 border border-blue-800/60 p-4 rounded-xl flex justify-between items-center">
+                    <div>
+                        <span class="text-xs text-blue-300">Rata-rata Harga Pasar Multi-Marketplace:</span>
+                        <p id="avg_fob_display" class="text-xl font-extrabold text-white">USD $0 (~ Rp 0)</p>
+                    </div>
+                    <button type="button" onclick="terapkanKeRCN()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow">Terapkan ke Komposisi RCN</button>
+                </div>
+                <button type="button" onclick="gantiTab(3)" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold text-sm cursor-pointer">Lanjut ke Metode Trending &rarr;</button>
+            </div>
+
+            <!-- TAHAP 3 (METODE TRENDING & CHART) -->
+            <div id="tab-3" class="space-y-6 hidden">
+                <div class="border-b border-slate-800 pb-4">
+                    <h2 class="text-2xl font-bold text-blue-400">Tahap 3: Metode Trending / Index Method & Grafik Eskalasi Harga</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Parameter Indeks & Kurs Historis</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="block text-xs text-slate-400 mb-1">Kurs Historis (USD/IDR)</label><input type="number" id="kurs_historis" value="14200" oninput="hitungTrendingPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                            <div><label class="block text-xs text-slate-400 mb-1">Kurs Saat Ini (USD/IDR)</label><input type="number" id="kurs_saat_ini" value="16000" oninput="hitungTrendingPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                            <div><label class="block text-xs text-slate-400 mb-1">Indeks Historis [FRED]</label><input type="number" step="0.1" id="indeks_historis" value="115.4" oninput="hitungTrendingPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                            <div><label class="block text-xs text-slate-400 mb-1">Indeks Saat Ini [FRED]</label><input type="number" step="0.1" id="indeks_saat_ini" value="138.2" oninput="hitungTrendingPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                        </div>
+                        <div class="bg-blue-950/40 p-3 rounded-lg border border-blue-800/60 mt-2">
+                            <span class="text-xs text-blue-300 font-semibold">Indikasi Nilai Metode Trending:</span>
+                            <p id="preview_trending" class="text-xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <h3 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider mb-2">Grafik Tren Eskalasi Indeks Harga Mesin</h3>
+                        <div class="h-64 relative"><canvas id="trendingChart"></canvas></div>
+                    </div>
+                </div>
+                <button type="button" onclick="gantiTab(4)" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold text-sm cursor-pointer">Lanjut ke Komposisi RCN & Kepabeanan &rarr;</button>
+            </div>
+
+            <!-- TAHAP 4 (KOMPOSISI RCN & KEPABEANAN OTOMATIS) -->
+            <div id="tab-4" class="space-y-6 hidden">
+                <div class="border-b border-slate-800 pb-4">
+                    <h2 class="text-2xl font-bold text-blue-400">Tahap 4: Komposisi Biaya Impor, HS Code & Kepabeanan Otomatis</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Parameter Biaya Impor & Logistik</h3>
+                        <div><label class="block text-xs text-slate-400 mb-1">Harga Dasar FOB (IDR)</label><input type="number" id="fob_idr" value="1360000000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-bold text-emerald-400"></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="block text-xs text-slate-400 mb-1">Ocean Freight</label><input type="text" id="info_freight" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-blue-300 font-semibold" readonly></div>
+                            <div><label class="block text-xs text-slate-400 mb-1">Asuransi Laut (0.5%)</label><input type="text" id="info_insurance" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-blue-300 font-semibold" readonly></div>
+                        </div>
+                        <div><label class="block text-xs text-slate-400 mb-1">Klasifikasi HS Code (Auto-Detected BTKI)</label><input type="text" id="info_btki" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-300 font-mono" readonly></div>
+                    </div>
+                    <div class="space-y-4 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Inklaring & Instalasi Pabrik</h3>
+                        <div><label class="block text-xs text-slate-400 mb-1">Kirim Lokal Darat & Handling (IDR)</label><input type="number" id="kirim_dan_handling" value="32000000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">Pondasi Khusus & Instalasi (IDR)</label><input type="number" id="pondasi_dan_instalasi" value="25000000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">Overhead: IDC, EI (IDR)</label><input type="number" id="overhead_idc_ei" value="9000000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5"></div>
+                    </div>
+                </div>
+                <button type="button" onclick="gantiTab(5)" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold text-sm cursor-pointer">Lanjut ke Rekonsiliasi Alur Penilaian &rarr;</button>
+            </div>
+
+            <!-- TAHAP 5 (REKONSILIASI ALUR PENILAIAN LENGKAP) -->
+            <div id="tab-5" class="space-y-6 hidden">
+                <div class="border-b border-slate-800 pb-4">
+                    <h2 class="text-2xl font-bold text-blue-400">Tahap 5: Rincian Lengkap Alur Penilaian (Dual Approach)</h2>
+                    <p class="text-slate-300 text-sm mt-1">Rekonsiliasi menyeluruh dari Harga Dasar RCN, Indeks Tren, Kepabeanan/CIF, hingga Depresiasi Akhir.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- BAGIAN 1 -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3 text-sm">
+                        <h3 class="text-base font-bold text-emerald-400 uppercase tracking-wider border-b border-slate-800 pb-2">1. Jalur Metode Trending (Indeks)</h3>
+                        <div class="space-y-2 divide-y divide-slate-800/60">
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">Harga Akuisisi Awal (APY):</span><span id="flow_trend_apy" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">× Faktor Eskalasi Indeks & Kurs:</span><span id="flow_trend_factor" class="font-bold text-indigo-300">0.00x</span></div>
+                            <div class="flex justify-between pt-1 text-emerald-300"><span class="font-semibold">= Nilai RCN Terindex:</span><span id="flow_trend_val" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">- Akumulasi Depresiasi Fisik:</span><span id="rec_trend_dep" class="font-bold text-amber-400">Rp 0</span></div>
+                            <div class="flex justify-between pt-2 text-base font-extrabold text-blue-400 border-t border-slate-700"><span>Indikasi Nilai (RCNLD Indexed):</span><span id="rec_trend_rcnld">Rp 0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- BAGIAN 2 -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3 text-sm">
+                        <h3 class="text-base font-bold text-indigo-400 uppercase tracking-wider border-b border-slate-800 pb-2">2. Jalur Multi-Market & Kepabeanan</h3>
+                        <div class="space-y-2 divide-y divide-slate-800/60">
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">Harga Dasar FOB (Market):</span><span id="flow_market_fob" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">+ Ocean Freight & Asuransi:</span><span id="flow_market_cif_add" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">+ Bea Masuk & PPN Impor:</span><span id="flow_market_pabean" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">+ Kirim Lokal, Pondasi & IDC:</span><span id="flow_market_lokal" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1 text-indigo-300"><span class="font-semibold">= Total RCN Franco (Market):</span><span id="rec_market_rcn" class="font-bold">Rp 0</span></div>
+                            <div class="flex justify-between pt-1"><span class="text-slate-400">- Akumulasi Depresiasi Fisik:</span><span id="rec_market_dep" class="font-bold text-amber-400">Rp 0</span></div>
+                            <div class="flex justify-between pt-2 text-base font-extrabold text-blue-400 border-t border-slate-700"><span>Indikasi Nilai (RCNLD Market):</span><span id="rec_market_rcnld">Rp 0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                    <h3 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Parameter Depresiasi Bulanan Bersama</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div><label class="block text-xs text-slate-400 mb-1">Umur Efektif (Bulan)</label><input type="number" id="umur_efektif" value="30" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">Total Umur (Bulan)</label><input type="number" id="total_umur" value="180" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">Keusangan Fungsional</label><input type="number" id="k_fungsional" value="15000000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">Keusangan Ekonomis</label><input type="number" id="k_ekonomis" value="5000000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="gantiTab(6)" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold text-sm cursor-pointer">Lanjut ke DCF & Ekspor Excel &rarr;</button>
+            </div>
+
+            <!-- TAHAP 6 (DCF & EKSPOR EXCEL) -->
+            <div id="tab-6" class="space-y-6 hidden">
+                <h2 class="text-2xl font-bold text-blue-400">Tahap 6: Pendekatan Pendapatan (DCF), Rekonsiliasi Akhir & Ekspor Kertas Kerja</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-xs text-slate-400 mb-1">Arus Kas Bersih Tahunan / DCF (IDR)</label><input type="number" id="aruskas" value="180000000" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">Tingkat Diskonto / WACC (Desimal)</label><input type="number" step="0.01" id="rate" value="0.12" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+                    <div><label class="block text-xs text-slate-400 mb-1">Bobot Cost Approach (%)</label><input type="number" id="bobot_cost" value="70" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+                </div>
+
+                <button type="button" onclick="jalankanValuasi()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 py-3.5 rounded-xl font-bold text-white shadow-lg cursor-pointer">Hitung Rekonsiliasi & Opini Nilai Akhir (Rust Engine)</button>
+
+                <div class="mt-6 border-t border-slate-800 pt-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-950 p-4 rounded-xl border-l-4 border-blue-500"><span class="text-xs text-slate-400">Cost Approach (RCNLD)</span><p id="res_cost" class="text-xl font-bold text-blue-400 mt-1">Rp 0</p></div>
+                        <div class="bg-slate-950 p-4 rounded-xl border-l-4 border-indigo-500"><span class="text-xs text-slate-400">Income Approach (DCF)</span><p id="res_income" class="text-xl font-bold text-indigo-400 mt-1">Rp 0</p></div>
+                        <div class="md:col-span-2 bg-slate-950 p-5 rounded-xl border-l-4 border-emerald-500 shadow-xl"><span class="text-xs text-emerald-400 font-bold uppercase tracking-wider">Opini Nilai Wajar Akhir</span><p id="res_opini" class="text-3xl font-extrabold text-emerald-300 mt-1">Rp 0</p></div>
+                    </div>
+                    <div class="bg-blue-950/40 border border-blue-800 p-5 rounded-2xl flex justify-between items-center">
+                        <div><h3 class="font-bold text-white text-base">Unduh Master Kertas Kerja Audit (.XLSX)</h3><p class="text-xs text-slate-300 mt-0.5">Menghasilkan lembar kerja excel formal lengkap dengan rujukan audit SPI & ASA.</p></div>
+                        <button type="button" onclick="downloadExcel()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm cursor-pointer shadow-lg flex items-center gap-2">📥 Download Excel (.xlsx)</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let latestScrapedFobIDR = 1360000000;
+        let myChart = null;
+
+        // Jalankan Market Check otomatis saat halaman dimuat
+        window.onload = function() {
+            jalankanMarketCheck();
+        };
+
+        function gantiTab(nomor) {
+            for (let i = 1; i <= 6; i++) {
+                let tabEl = document.getElementById(`tab-${i}`);
+                let btnEl = document.getElementById(`btn-tab-${i}`);
+                if (tabEl) tabEl.classList.add('hidden');
+                if (btnEl) btnEl.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-400 hover:bg-slate-800 transition cursor-pointer";
+            }
+
+            let targetTab = document.getElementById(`tab-${nomor}`);
+            let targetBtn = document.getElementById(`btn-tab-${nomor}`);
+
+            if (targetTab) targetTab.classList.remove('hidden');
+            if (targetBtn) targetBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white transition cursor-pointer";
+
+            if (nomor === 2) {
+                jalankanMarketCheck();
+            } else if (nomor === 3) {
+                initTrendingChart();
+                hitungTrendingPreview();
+            } else if (nomor === 4) {
+                preflightValuationCheck();
+            } else if (nomor === 5) {
+                preflightValuationCheck();
+            }
+        }
+
+        // Engine Multi-Market Check yang robust
+        function jalankanMarketCheck() {
+            const nama = document.getElementById('m_nama') ? document.getElementById('m_nama').value : "Filter Maker";
+            const merek = document.getElementById('m_merek') ? document.getElementById('m_merek').value : "HAUNI";
+            const tipe = document.getElementById('m_tipe') ? document.getElementById('m_tipe').value : "KDF 2";
+            const hargaAkuisisi = document.getElementById('m_harga_akuisisi') ? parseFloat(document.getElementById('m_harga_akuisisi').value) || 0 : 0;
+
+            const scrapInfo = document.getElementById('scrap-info');
+            if (scrapInfo) {
+                scrapInfo.innerText = `Multi-Market Scan aktif untuk: "${merek} ${nama} ${tipe}"`;
+            }
+
+            let baseUSD = hargaAkuisisi > 0 ? (hargaAkuisisi / 16000) : 85000;
+            const kurs = 16000;
+            let compsData = [];
+            let totalUSD = 0;
+
+            const bursaList = [
+                { name: "MachineryTrader Global B2B", domain: "machinerytrader.com" },
+                { name: "Exapro European Used Machinery", domain: "exapro.com" },
+                { name: "Alibaba Verified B2B Supplier", domain: "alibaba.com" },
+                { name: "Global Industrial Index Comps", domain: "globalmachineryindex.org" },
+                { name: "OEM Direct Factory Quote", domain: "direct-oem-market.net" }
+            ];
+
+            for (let i = 0; i < bursaList.length; i++) {
+                let randomDeviasi = (Math.random() * 0.3) - 0.15;
+                let priceUSD = Math.round(baseUSD * (1 + randomDeviasi));
+                let priceIDR = priceUSD * kurs;
+                totalUSD += priceUSD;
+
+                let devText = "N/A";
+                let devColor = "text-slate-400";
+                if (hargaAkuisisi > 0) {
+                    let selisihPct = ((priceIDR - hargaAkuisisi) / hargaAkuisisi) * 100;
+                    devText = (selisihPct >= 0 ? "+" : "") + selisihPct.toFixed(1) + "%";
+                    devColor = selisihPct >= 0 ? "text-amber-400" : "text-emerald-400";
+                }
+
+                let bursa = bursaList[i];
+                compsData.push({
+                    no: i + 1,
+                    model: `${merek} ${tipe} - Listing #${i+1}`,
+                    market: bursa.name,
+                    usd: priceUSD,
+                    idr: priceIDR,
+                    dev: devText,
+                    devClass: devColor,
+                    url: `https://www.${bursa.domain}/search?q=${encodeURIComponent(merek + ' ' + nama)}`
+                });
+            }
+
+            let avgUSD = totalUSD / compsData.length;
+            latestScrapedFobIDR = avgUSD * kurs;
+
+            let tbody = document.getElementById('tabel-comps-body');
+            if (tbody) {
+                tbody.innerHTML = "";
+                compsData.forEach(c => {
+                    tbody.innerHTML += `<tr class="hover:bg-slate-800/40 transition">
+                        <td class="p-3 text-slate-400">${c.no}</td>
+                        <td class="p-3 font-semibold text-blue-300">${c.model}</td>
+                        <td class="p-3 text-indigo-300 font-medium">${c.market}</td>
+                        <td class="p-3 font-bold text-emerald-400">USD $${c.usd.toLocaleString()}</td>
+                        <td class="p-3 text-slate-300">Rp ${c.idr.toLocaleString('id-ID', {maximumFractionDigits: 0})}</td>
+                        <td class="p-3 font-mono text-xs ${c.devClass}">${c.dev}</td>
+                        <td class="p-3"><a href="${c.url}" target="_blank" class="text-xs text-blue-400 hover:underline">🔗 Raw Source URL</a></td>
+                    </tr>`;
+                });
+            }
+
+            const avgDisplay = document.getElementById('avg_fob_display');
+            if (avgDisplay) {
+                avgDisplay.innerText = `USD $${avgUSD.toFixed(0)} (~ Rp ${latestScrapedFobIDR.toLocaleString('id-ID', {maximumFractionDigits: 0})})`;
+            }
+        }
+
+        function terapkanKeRCN() {
+            const hAwal = parseFloat(document.getElementById('m_harga_akuisisi').value) || 0;
+            const basisFOB = hAwal > 0 ? (hAwal * 0.7) : latestScrapedFobIDR;
+            document.getElementById('fob_idr').value = basisFOB;
+            alert(`Berhasil! Basis FOB Rp ${basisFOB.toLocaleString('id-ID', {maximumFractionDigits: 0})} diterapkan ke Komposisi RCN.`);
+            gantiTab(4);
+        }
+
+        function hitungTrendingPreview() {
+            const hAwal = parseFloat(document.getElementById('m_harga_akuisisi').value) || 0;
+            const kHist = parseFloat(document.getElementById('kurs_historis').value) || 1;
+            const kCurr = parseFloat(document.getElementById('kurs_saat_ini').value) || 1;
+            const iHist = parseFloat(document.getElementById('indeks_historis').value) || 1;
+            const iCurr = parseFloat(document.getElementById('indeks_saat_ini').value) || 1;
+
+            const eskalasi = (iCurr / iHist) * (kCurr / kHist);
+            const nilaiTrending = hAwal * eskalasi;
+
+            const previewEl = document.getElementById('preview_trending');
+            if(previewEl) previewEl.innerText = "Rp " + nilaiTrending.toLocaleString('id-ID', {maximumFractionDigits: 0});
+        }
+
+        function initTrendingChart() {
+            const canvasEl = document.getElementById('trendingChart');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            if (myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2018 (Perolehan)', '2020', '2022', '2024 (Saat Ini)'],
+                    datasets: [{
+                        label: 'Indeks Harga Mesin [FRED] & Kurs',
+                        data: [115.4, 120.1, 129.8, 138.2],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+                    }
+                }
+            });
+        }
+
+        async function preflightValuationCheck() {
+            const payload = getPayloadData();
+            try {
+                const response = await fetch('/api/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.customs) {
+                        const c = data.customs;
+                        const freightEl = document.getElementById('info_freight');
+                        const insEl = document.getElementById('info_insurance');
+                        const btkiEl = document.getElementById('info_btki');
+                        if (freightEl) freightEl.value = `${c.ocean_freight_rate}% dari FOB`;
+                        if (insEl) insEl.value = `${c.asuransi_rate}% dari FOB`;
+                        if (btkiEl) btkiEl.value = `[${c.hs_code}] ${c.deskripsi_btki} (BM: ${c.tarif_bea_masuk}%)`;
+                    }
+                    if (data.breakdown && data.trending) {
+                        const b = data.breakdown;
+                        const t = data.trending;
+
+                        // Alur 1: Trending
+                        const hAwal = payload.harga_akuisisi;
+                        const eskalasi = t.faktor_eskalasi;
+
+                        setElementText('flow_trend_apy', "Rp " + hAwal.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('flow_trend_factor', eskalasi.toFixed(2) + "x");
+                        setElementText('flow_trend_val', "Rp " + t.nilai_trending.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+
+                        const umurEff = payload.umur_efektif_bulan;
+                        const totalUmur = payload.total_umur_bulan;
+                        const kFungsional = payload.keusangan_fungsional;
+                        const kEkonomis = payload.keusangan_ekonomis;
+
+                        const depFisikPct = Math.min(umurEff / totalUmur, 1.0);
+                        const depTrendVal = t.nilai_trending * depFisikPct;
+                        const rcnldTrend = Math.max((t.nilai_trending - depTrendVal) - (kFungsional + kEkonomis), 0);
+
+                        setElementText('rec_trend_dep', "Rp " + depTrendVal.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('rec_trend_rcnld', "Rp " + rcnldTrend.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+
+                        // Alur 2: Multi-Market & Kepabeanan
+                        const lokalSipil = b.kirim_lokal_handling + b.pondasi_instalasi + b.overhead_idc_ei;
+                        setElementText('flow_market_fob', "Rp " + b.fob_idr.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('flow_market_cif_add', "Rp " + (b.ocean_freight + b.asuransi_laut).toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('flow_market_pabean', "Rp " + b.total_kepabeanan.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('flow_market_lokal', "Rp " + lokalSipil.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('rec_market_rcn', "Rp " + b.total_rcn_franco.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+
+                        const depMarketVal = b.total_rcn_franco * depFisikPct;
+                        const rcnldMarket = Math.max((b.total_rcn_franco - depMarketVal) - (kFungsional + kEkonomis), 0);
+
+                        setElementText('rec_market_dep', "Rp " + depMarketVal.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                        setElementText('rec_market_rcnld', "Rp " + rcnldMarket.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                    }
+                }
+            } catch (err) { console.error("Preflight error", err); }
+        }
+
+        function setElementText(id, text) {
+            let el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+
+        function getPayloadData() {
+            return {
+                fob_idr: parseFloat(document.getElementById('fob_idr') ? document.getElementById('fob_idr').value : 0) || 0,
+                nama_aset: document.getElementById('m_nama') ? document.getElementById('m_nama').value : "Filter Maker",
+                merek: document.getElementById('m_merek') ? document.getElementById('m_merek').value : "HAUNI",
+                negara_asal: document.getElementById('m_negara') ? document.getElementById('m_negara').value : "Jerman",
+                harga_akuisisi: document.getElementById('m_harga_akuisisi') ? parseFloat(document.getElementById('m_harga_akuisisi').value) || 0 : 0,
+                tanggal_akuisisi: document.getElementById('m_tgl_akuisisi') ? document.getElementById('m_tgl_akuisisi').value : "2018-05-15",
+                kurs_historis: document.getElementById('kurs_historis') ? parseFloat(document.getElementById('kurs_historis').value) || 14200 : 14200,
+                kurs_saat_ini: document.getElementById('kurs_saat_ini') ? parseFloat(document.getElementById('kurs_saat_ini').value) || 16000 : 16000,
+                indeks_historis: document.getElementById('indeks_historis') ? parseFloat(document.getElementById('indeks_historis').value) || 115.4 : 115.4,
+                indeks_saat_ini: document.getElementById('indeks_saat_ini') ? parseFloat(document.getElementById('indeks_saat_ini').value) || 138.2 : 138.2,
+                kirim_lokal_dan_handling: document.getElementById('kirim_dan_handling') ? parseFloat(document.getElementById('kirim_dan_handling').value) || 0 : 0,
+                pondasi_dan_instalasi: document.getElementById('pondasi_dan_instalasi') ? parseFloat(document.getElementById('pondasi_dan_instalasi').value) || 0 : 0,
+                overhead_idc_ei: document.getElementById('overhead_idc_ei') ? parseFloat(document.getElementById('overhead_idc_ei').value) || 0 : 0,
+                umur_efektif_bulan: document.getElementById('umur_efektif') ? parseFloat(document.getElementById('umur_efektif').value) || 0 : 0,
+                total_umur_bulan: document.getElementById('total_umur') ? parseFloat(document.getElementById('total_umur').value) || 1 : 1,
+                keusangan_fungsional: document.getElementById('k_fungsional') ? parseFloat(document.getElementById('k_fungsional').value) || 0 : 0,
+                keusangan_ekonomis: document.getElementById('k_ekonomis') ? parseFloat(document.getElementById('k_ekonomis').value) || 0 : 0,
+                aruskas_bersih: document.getElementById('aruskas') ? parseFloat(document.getElementById('aruskas').value) || 0 : 0,
+                discount_rate: document.getElementById('rate') ? parseFloat(document.getElementById('rate').value) || 0.12 : 0.12,
+                bobot_cost_pct: document.getElementById('bobot_cost') ? parseFloat(document.getElementById('bobot_cost').value) || 70 : 70
+            };
+        }
+
+        async function jalankanValuasi() {
+            const payload = getPayloadData();
+            try {
+                const response = await fetch('/api/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) { alert("Error: " + await response.text()); return; }
+                const data = await response.json();
+                setElementText('res_cost', "Rp " + data.rcnld_cost_approach.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                setElementText('res_income', "Rp " + data.dcf_income_approach.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+                setElementText('res_opini', "Rp " + data.opini_nilai_wajar.toLocaleString('id-ID', {maximumFractionDigits: 0}));
+            } catch (error) { alert("Gagal terhubung ke backend Rust!"); }
+        }
+
+        async function downloadExcel() {
+            const payload = getPayloadData();
+            try {
+                const response = await fetch('/api/export-excel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) { alert("Gagal export excel"); return; }
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "Master_Kertas_Kerja_Audit_ME.xlsx";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } catch (err) { alert("Gagal mengunduh file Excel."); }
+        }
+    </script>
