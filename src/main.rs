@@ -80,13 +80,18 @@ async fn handle_export_excel(data: web::Json<RequestPayload>) -> impl Responder 
 }
 
 async fn index(_req: HttpRequest) -> actix_web::Result<NamedFile> {
-    let path: PathBuf = "./frontend/index.html".parse().unwrap();
+    let path: PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("frontend/index.html");
     Ok(NamedFile::open(path)?)
 }
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    println!("🏭 Enterprise M&E Valuation System aktif di http://127.0.0.1:8080");
+    let port = std::env::var("PORT")
+        .ok()
+        .and_then(|value| value.parse::<u16>().ok())
+        .unwrap_or(8080);
+    let bind_address = format!("0.0.0.0:{port}");
+    println!("🏭 Enterprise M&E Valuation System aktif di http://{bind_address}");
 
     HttpServer::new(|| {
         let cors = Cors::permissive();
@@ -96,7 +101,7 @@ async fn main() -> std::io::Result<()> {
         .route("/api/evaluate", web::post().to(handle_evaluation))
         .route("/api/export-excel", web::post().to(handle_export_excel))
     })
-    .bind("127.0.0.1:8080")?
+    .bind(bind_address)?
     .run()
     .await
 }
